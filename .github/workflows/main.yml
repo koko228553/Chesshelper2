@@ -1,0 +1,30 @@
+name: Build APK
+on:
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: 'Адрес твоего сайта, например https://mysite.com/'
+        required: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q ChessHelper.zip
+      - name: Set site
+        env:
+          SITE: ${{ inputs.site_url }}
+        run: sed -i "s|https://YOUR-SITE.example.com/|$SITE|" ChessHelper/app/src/main/java/com/example/chesshelper/MainActivity.kt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug
+        working-directory: ChessHelper
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChessHelper-apk
+          path: ChessHelper/app/build/outputs/apk/debug/app-debug.apk
